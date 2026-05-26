@@ -1170,42 +1170,47 @@
     <div class="contact-layout">
       <div class="contact-form-wrap">
         <h3>提交招聘需求</h3>
-        <div class="form-row">
-          <div class="form-group">
-            <label>公司名称</label>
-            <input type="text" placeholder="贵司全称" />
+        <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="175907">
+          <input type="hidden" name="subject" value="Uroyster2026 - 新客户需求">
+          <input type="hidden" name="from_name" value="Uroyster Website">
+          <div class="form-row">
+            <div class="form-group">
+              <label>公司名称</label>
+              <input type="text" name="company" placeholder="贵司全称" required />
+            </div>
+            <div class="form-group">
+              <label>联系人</label>
+              <input type="text" name="contact" placeholder="您的姓名" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>联系方式</label>
+              <input type="text" name="phone" placeholder="手机 / 微信" required />
+            </div>
+            <div class="form-group">
+              <label>所在行业</label>
+              <select name="industry">
+                <option value="">请选择行业</option>
+                <option>半导体 / 芯片</option>
+                <option>人工智能</option>
+                <option>Web 3.0</option>
+                <option>生物医疗</option>
+                <option>其他</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
-            <label>联系人</label>
-            <input type="text" placeholder="您的姓名" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>联系方式</label>
-            <input type="text" placeholder="手机 / 微信" />
+            <label>招聘岗位</label>
+            <input type="text" name="position" placeholder="岗位名称及级别，如 AI 算法工程师 P7+" required />
           </div>
           <div class="form-group">
-            <label>所在行业</label>
-            <select>
-              <option value="">请选择行业</option>
-              <option>半导体 / 芯片</option>
-              <option>人工智能</option>
-              <option>Web 3.0</option>
-              <option>生物医疗</option>
-              <option>其他</option>
-            </select>
+            <label>需求说明</label>
+            <textarea name="message" placeholder="简要描述岗位要求、人数、到岗时间等信息..." required></textarea>
           </div>
-        </div>
-        <div class="form-group">
-          <label>招聘岗位</label>
-          <input type="text" placeholder="岗位名称及级别，如 AI 算法工程师 P7+" />
-        </div>
-        <div class="form-group">
-          <label>需求说明</label>
-          <textarea placeholder="简要描述岗位要求、人数、到岗时间等信息..."></textarea>
-        </div>
-        <button class="form-submit" onclick="showToast()">提交需求</button>
+          <button type="submit" class="form-submit">提交需求</button>
+        </form>
       </div>
 
       <div class="contact-info-col">
@@ -1265,10 +1270,33 @@
 <div class="toast" id="toast">需求已提交！我们将在 24 小时内联系您 ✓</div>
 
 <script>
-  function showToast() {
+  // Web3Forms AJAX submission
+  document.getElementById('contactForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('.form-submit');
+    btn.textContent = '提交中...';
+    btn.disabled = true;
+    try {
+      const res = await fetch(this.action, { method: 'POST', body: new FormData(this) });
+      const data = await res.json();
+      if (data.success) {
+        showToast('需求已提交！我们将在 24 小时内联系您 ✓');
+        this.reset();
+      } else {
+        showToast('提交失败，请稍后重试');
+      }
+    } catch (err) {
+      showToast('网络异常，请稍后重试');
+    }
+    btn.textContent = '提交需求';
+    btn.disabled = false;
+  });
+
+  function showToast(msg) {
     const t = document.getElementById('toast');
+    t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3500);
+    setTimeout(() => t.classList.remove('show'), 4000);
   }
 
   document.querySelectorAll('a[href^="#"]').forEach(a => {
